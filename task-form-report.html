@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task Form Report · Work Fusion</title>
+  <style>
+    /* ─── tokens (same as task management) ─────────────────────────── */
+    :root {
+      --bg:        #f8f9fa;
+      --surface:   #ffffff;
+      --fg:        #111827;
+      --muted:     #6b7280;
+      --border:    #e5e7eb;
+      --accent:    #7c3aed;
+      --accent-soft:   #ede9fe;
+      --accent-hover:  #6d28d9;
+      --accent-on:     #ffffff;
+      --status-inprogress: #7c3aed;
+      --status-inprogress-bg: #ede9fe;
+      --status-pending: #d97706;
+      --status-pending-bg: #fef3c7;
+      --status-completed: #059669;
+      --status-completed-bg: #d1fae5;
+      --status-cancelled: #dc2626;
+      --status-cancelled-bg: #fee2e2;
+      --border-hover: #d1d5db;
+      --hover-bg: #f9fafb;
+      --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+      --sidebar-w: 260px;
+      --header-h: 64px;
+      --gap-xs: 4px;
+      --gap-sm: 8px;
+      --gap-md: 16px;
+      --gap-lg: 24px;
+      --gap-xl: 32px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 9999px;
+    }
+
+    /* ─── reset & base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; background: none; border: none; padding: 0; }
+    input, select { font: inherit; }
+    ul, ol { margin: 0; padding: 0; list-style: none; }
+
+    /* ─── app shell ────────────────────────────────────────────────── */
+    .app { display: flex; height: 100vh; overflow: hidden; }
+
+    /* ─── sidebar ──────────────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: var(--gap-lg) var(--gap-md);
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: var(--gap-xl);
+      padding-left: 4px;
+    }
+    .sidebar-logo-icon {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: var(--radius-md);
+      display: grid; place-items: center;
+      color: var(--accent-on);
+      flex-shrink: 0;
+    }
+    .sidebar-logo-icon svg { width: 18px; height: 18px; }
+    .sidebar-logo-text { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
+
+    .nav-section { margin-bottom: var(--gap-md); }
+    .nav-section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--muted); border-radius: var(--radius-sm);
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      color: var(--fg); font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: background 0.12s ease; margin-bottom: 2px;
+    }
+    .nav-item:hover { background: rgba(0,0,0,0.03); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); }
+    .nav-item.active .nav-item-icon { color: var(--accent); }
+    .nav-item-icon { width: 20px; height: 20px; color: var(--muted); display: grid; place-items: center; flex-shrink: 0; }
+    .nav-item-icon svg { width: 18px; height: 18px; }
+    .nav-item-label { flex: 1; }
+
+    /* ─── main area ────────────────────────────────────────────────── */
+    .main { flex: 1; display: flex; flex-direction: column; background: var(--surface); min-width: 0; overflow: hidden; }
+
+    /* ─── top bar ──────────────────────────────────────────────────── */
+    .topbar {
+      height: var(--header-h); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--gap-xl); flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: var(--gap-md); }
+    .topbar-back {
+      width: 32px; height: 32px; border: 1px solid var(--border); border-radius: var(--radius-pill);
+      display: grid; place-items: center; color: var(--muted);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .topbar-back:hover { background: var(--bg); border-color: var(--border-hover); }
+    .topbar-back svg { width: 16px; height: 16px; }
+    .topbar-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: var(--fg); }
+    .topbar-breadcrumb svg { width: 16px; height: 16px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: var(--gap-sm); }
+    .topbar-btn {
+      width: 36px; height: 36px; border-radius: var(--radius-pill);
+      display: grid; place-items: center; color: var(--muted);
+      transition: background 0.12s ease, color 0.12s ease; position: relative;
+    }
+    .topbar-btn:hover { background: var(--bg); color: var(--fg); }
+    .topbar-btn svg { width: 18px; height: 18px; }
+    .topbar-avatar { width: 34px; height: 34px; border-radius: var(--radius-pill); object-fit: cover; margin-left: 2px; }
+    .topbar-badge {
+      position: absolute; top: 6px; right: 6px;
+      width: 8px; height: 8px; background: var(--accent); border-radius: 50%; border: 2px solid var(--surface);
+    }
+
+    /* ─── content ──────────────────────────────────────────────────── */
+    .content { flex: 1; padding: var(--gap-xl); overflow-y: auto; }
+
+    /* ─── report header ────────────────────────────────────────────── */
+    .report-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: var(--gap-lg); gap: var(--gap-lg);
+    }
+    .report-header-left { display: flex; align-items: flex-start; gap: var(--gap-md); }
+    .report-header-icon {
+      width: 48px; height: 48px; background: var(--accent-soft); border-radius: var(--radius-md);
+      display: grid; place-items: center; color: var(--accent); flex-shrink: 0;
+    }
+    .report-header-icon svg { width: 24px; height: 24px; }
+    .report-header-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; margin: 0 0 4px; }
+    .report-header-sub { font-size: 14px; color: var(--muted); margin: 0; }
+    .report-header-actions { display: flex; align-items: center; gap: var(--gap-sm); flex-shrink: 0; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; background: var(--accent); color: var(--accent-on);
+      border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
+      border: none; transition: background 0.12s ease; flex-shrink: 0;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; background: var(--surface); color: var(--fg);
+      border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border); transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn-secondary:hover { background: var(--bg); border-color: var(--border-hover); }
+
+    /* ─── tabs ─────────────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: var(--gap-xl);
+      padding: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .tab {
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-radius: var(--radius-pill);
+      transition: color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      background: none;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab:hover { color: var(--fg); background: rgba(0,0,0,0.04); }
+    .tab.active {
+      color: var(--accent-on);
+      background: var(--accent);
+    }
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tab.active .tab-badge {
+      background: rgba(255,255,255,0.25);
+      color: var(--accent-on);
+    }
+
+    /* ─── tab panels ───────────────────────────────────────────────── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ─── summary stats row ────────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-lg);
+      margin-bottom: var(--gap-xl);
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-lg);
+    }
+    .stat-value {
+      font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
+      color: var(--fg); line-height: 1.2; margin: 0 0 4px;
+    }
+    .stat-label {
+      font-size: 13px; color: var(--muted); margin: 0 0 var(--gap-sm);
+    }
+    .stat-delta {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600; padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+    .stat-delta.up { background: var(--status-completed-bg); color: var(--status-completed); }
+    .stat-delta.down { background: var(--status-cancelled-bg); color: var(--status-cancelled); }
+
+    /* ─── report card (question block) ─────────────────────────────── */
+    .report-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-xl);
+      margin-bottom: var(--gap-xl);
+    }
+    .report-card-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: var(--gap-lg); gap: var(--gap-md);
+    }
+    .report-card-title { font-size: 16px; font-weight: 600; color: var(--fg); margin: 0 0 4px; }
+    .report-card-meta { font-size: 13px; color: var(--muted); margin: 0; }
+    .report-card-actions { display: flex; gap: var(--gap-xs); flex-shrink: 0; }
+    .icon-btn {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      display: grid; place-items: center; color: var(--muted);
+      background: var(--surface); transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .icon-btn:hover { background: var(--bg); border-color: var(--border-hover); color: var(--fg); }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    /* ─── bar chart ────────────────────────────────────────────────── */
+    .bar-chart { display: flex; flex-direction: column; gap: var(--gap-md); }
+    .bar-row { display: flex; align-items: center; gap: var(--gap-md); }
+    .bar-label { width: 160px; font-size: 14px; color: var(--fg); flex-shrink: 0; text-align: right; }
+    .bar-track {
+      flex: 1; height: 24px; background: var(--bg); border-radius: var(--radius-sm);
+      position: relative; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: var(--radius-sm);
+      background: var(--accent); transition: width 0.4s ease;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 8px;
+    }
+    .bar-fill span { font-size: 12px; font-weight: 600; color: var(--accent-on); }
+    .bar-count { width: 40px; font-size: 14px; font-weight: 500; color: var(--muted); text-align: right; flex-shrink: 0; }
+
+    /* ─── pie chart (CSS conic) ────────────────────────────────────── */
+    .pie-wrap { display: flex; align-items: center; gap: var(--gap-xl); }
+    .pie-chart {
+      width: 140px; height: 140px; border-radius: 50%;
+      background: conic-gradient(var(--accent) 0% 56%, var(--status-completed) 56% 89%, var(--status-pending) 89% 100%);
+      position: relative; flex-shrink: 0;
+    }
+    .pie-hole {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 80px; height: 80px; background: var(--surface); border-radius: 50%;
+    }
+    .pie-legend { display: flex; flex-direction: column; gap: var(--gap-sm); }
+    .pie-legend-item { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .pie-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ─── text responses ───────────────────────────────────────────── */
+    .response-list { display: flex; flex-direction: column; gap: var(--gap-sm); }
+    .response-item {
+      padding: 12px var(--gap-md);
+      background: var(--bg); border-radius: var(--radius-md);
+      font-size: 14px; color: var(--fg); line-height: 1.5;
+    }
+    .response-author {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .response-avatar {
+      width: 24px; height: 24px; border-radius: var(--radius-pill); object-fit: cover;
+    }
+    .response-name { font-size: 13px; font-weight: 600; color: var(--fg); }
+    .response-time { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+    /* ─── individual list ──────────────────────────────────────────── */
+    .individual-list { display: flex; flex-direction: column; gap: var(--gap-sm); }
+    .individual-row {
+      display: flex; align-items: center; gap: var(--gap-md);
+      padding: var(--gap-md) var(--gap-lg);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .individual-row:hover { background: var(--hover-bg); border-color: var(--border-hover); }
+    .individual-avatar { width: 36px; height: 36px; border-radius: var(--radius-pill); object-fit: cover; flex-shrink: 0; }
+    .individual-info { flex: 1; min-width: 0; }
+    .individual-name { font-size: 14px; font-weight: 600; color: var(--fg); margin: 0 0 2px; }
+    .individual-email { font-size: 13px; color: var(--muted); margin: 0; }
+    .individual-meta { display: flex; align-items: center; gap: var(--gap-sm); flex-shrink: 0; }
+    .individual-date { font-size: 13px; color: var(--muted); }
+    .individual-chevron { color: var(--muted); transition: transform 0.2s ease; }
+    .individual-row.expanded .individual-chevron { transform: rotate(180deg); }
+
+    /* individual detail drawer */
+    .individual-detail {
+      display: none;
+      padding: var(--gap-lg) var(--gap-lg) var(--gap-lg) 72px;
+      border: 1px solid var(--border); border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      background: var(--bg);
+      margin-top: -var(--gap-sm); margin-bottom: var(--gap-sm);
+    }
+    .individual-detail.open { display: block; }
+    .detail-q { font-size: 14px; font-weight: 600; color: var(--fg); margin: 0 0 4px; }
+    .detail-a { font-size: 14px; color: var(--muted); margin: 0 0 var(--gap-md); }
+    .detail-a:last-child { margin-bottom: 0; }
+
+    /* ─── question per-question view ─────────────────────────────── */
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-xl);
+      margin-bottom: var(--gap-xl);
+    }
+    .question-header { margin-bottom: var(--gap-lg); }
+    .question-number {
+      display: inline-block; padding: 2px 8px;
+      background: var(--accent-soft); color: var(--accent);
+      border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .question-text { font-size: 16px; font-weight: 600; color: var(--fg); margin: 0 0 4px; }
+    .question-type { font-size: 13px; color: var(--muted); margin: 0; }
+
+    /* ─── scale/rating blocks ────────────────────────────────────── */
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--gap-sm);
+    }
+    .scale-cell {
+      text-align: center; padding: var(--gap-md);
+      background: var(--bg); border-radius: var(--radius-md);
+    }
+    .scale-value { font-size: 24px; font-weight: 700; color: var(--fg); display: block; }
+    .scale-label { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+    .scale-bar {
+      height: 4px; background: var(--border); border-radius: 2px;
+      margin-top: 10px; overflow: hidden;
+    }
+    .scale-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+
+    /* ─── responsive ───────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .sidebar { display: none; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .bar-label { width: 120px; font-size: 13px; }
+      .report-header { flex-direction: column; gap: var(--gap-md); }
+      .report-header-actions { width: 100%; }
+      .btn-primary, .btn-secondary { flex: 1; justify-content: center; }
+      .pie-wrap { flex-direction: column; align-items: flex-start; gap: var(--gap-lg); }
+      .scale-grid { grid-template-columns: repeat(3, 1fr); }
+      .individual-row { padding: var(--gap-md); }
+      .individual-detail { padding-left: var(--gap-md); }
+    }
+    @media (max-width: 768px) {
+      .content { padding: var(--gap-md); }
+      .topbar { padding: 0 var(--gap-md); height: 56px; }
+      .topbar-back { width: 28px; height: 28px; }
+      .topbar-back svg { width: 14px; height: 14px; }
+      .topbar-breadcrumb { font-size: 14px; }
+      .topbar-btn { width: 32px; height: 32px; }
+      .topbar-btn svg { width: 16px; height: 16px; }
+      .topbar-avatar { width: 30px; height: 30px; }
+      .stats-row { grid-template-columns: 1fr; }
+      .stat-value { font-size: 28px; }
+      .report-header-left { gap: var(--gap-sm); }
+      .report-header-icon { width: 40px; height: 40px; }
+      .report-header-icon svg { width: 20px; height: 20px; }
+      .report-header-title { font-size: 18px; }
+      .report-header-actions { flex-direction: column; gap: var(--gap-sm); }
+      .tabs { width: 100%; max-width: 400px; }
+      .tab { padding: 6px 14px; font-size: 13px; }
+      .bar-row { flex-direction: column; align-items: stretch; gap: var(--gap-xs); }
+      .bar-label { width: auto; text-align: left; font-size: 13px; }
+      .bar-count { text-align: left; width: auto; font-size: 12px; }
+      .scale-grid { grid-template-columns: repeat(2, 1fr); }
+      .scale-cell { padding: var(--gap-sm); }
+      .scale-value { font-size: 20px; }
+      .report-card { padding: var(--gap-lg); }
+      .report-card-header { flex-direction: column; gap: var(--gap-sm); }
+      .report-card-actions { align-self: flex-end; }
+      .response-item { padding: 10px var(--gap-md); }
+      .individual-row { gap: var(--gap-sm); }
+      .individual-avatar { width: 32px; height: 32px; }
+      .individual-email { display: none; }
+      .individual-meta { gap: var(--gap-xs); }
+      .individual-date { font-size: 12px; }
+    }
+    @media (max-width: 480px) {
+      .content { padding: var(--gap-sm); }
+      .topbar { padding: 0 var(--gap-sm); }
+      .report-header-icon { width: 36px; height: 36px; }
+      .report-header-icon svg { width: 18px; height: 18px; }
+      .report-header-title { font-size: 16px; }
+      .report-header-sub { font-size: 12px; }
+      .tabs { border-radius: var(--radius-lg); gap: 2px; padding: 3px; }
+      .tab { padding: 6px 10px; font-size: 12px; gap: 4px; }
+      .tab-badge { min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
+      .stat-card { padding: var(--gap-md); }
+      .stat-value { font-size: 24px; }
+      .stat-label { font-size: 12px; }
+      .stat-delta { font-size: 11px; padding: 2px 6px; }
+      .scale-grid { grid-template-columns: 1fr; }
+      .pie-chart { width: 120px; height: 120px; }
+      .pie-hole { width: 64px; height: 64px; }
+      .pie-legend { gap: var(--gap-xs); }
+      .pie-legend-item { font-size: 13px; }
+      .bar-fill span { font-size: 11px; }
+      .report-card { padding: var(--gap-md); margin-bottom: var(--gap-lg); }
+      .report-card-title { font-size: 15px; }
+      .report-card-meta { font-size: 12px; }
+      .question-text { font-size: 15px; }
+      .question-type { font-size: 12px; }
+      .response-author { gap: 6px; }
+      .response-avatar { width: 20px; height: 20px; }
+      .response-name { font-size: 12px; }
+      .response-time { font-size: 11px; }
+      .response-item { font-size: 13px; padding: 10px 12px; }
+      .individual-row { padding: var(--gap-sm) var(--gap-md); }
+      .individual-avatar { width: 28px; height: 28px; }
+      .individual-name { font-size: 13px; }
+      .individual-date { font-size: 11px; }
+      .individual-chevron { width: 14px; height: 14px; }
+      .individual-detail { padding: var(--gap-md); }
+      .detail-q { font-size: 13px; }
+      .detail-a { font-size: 13px; margin-bottom: var(--gap-md); }
+      .icon-btn { width: 28px; height: 28px; }
+      .icon-btn svg { width: 14px; height: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" data-od-id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 4l8 8 8-8"/></svg>
+        </div>
+        <span class="sidebar-logo-text">Work Fusion.</span>
+      </div>
+
+      <div class="nav-section">
+        <a href="index.html" class="nav-item">
+          <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+          <span class="nav-item-label">Dashboards</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-header"><span>Activity</span></div>
+        <a href="index.html" class="nav-item">
+          <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <span class="nav-item-label">Task Template</span>
+        </a>
+        <a href="index.html" class="nav-item active">
+          <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <span class="nav-item-label">Task Management</span>
+        </a>
+        <a href="task-form-report.html" class="nav-item">
+          <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+          <span class="nav-item-label">Form Management</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Top bar -->
+      <header class="topbar" data-od-id="topbar">
+        <div class="topbar-left">
+          <a href="index.html" class="topbar-back" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </a>
+          <div class="topbar-breadcrumb">
+            <a href="index.html" style="color:var(--muted);">Task Management</a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <span>Task Completion Report</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+          <button class="topbar-btn" aria-label="Notifications" style="position:relative;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="topbar-badge"></span>
+          </button>
+          <button class="topbar-btn" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
+          <button class="topbar-btn" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+          <img class="topbar-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face" alt="User avatar" />
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="content">
+        <!-- Report header -->
+        <div class="report-header" data-od-id="report-header">
+          <div class="report-header-left">
+            <div class="report-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
+            <div>
+              <h1 class="report-header-title">Task Completion Report</h1>
+              <p class="report-header-sub">18 responses · Created 3 weeks ago · Last response 2 hours ago</p>
+            </div>
+          </div>
+          <div class="report-header-actions">
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+            <button class="btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Share Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" data-od-id="tabs">
+          <button class="tab active" data-tab="summary">Summary</button>
+          <button class="tab" data-tab="question">Question<span class="tab-badge">5</span></button>
+          <button class="tab" data-tab="individual">Individual<span class="tab-badge">18</span></button>
+        </div>
+
+        <!-- ===== SUMMARY PANEL ===== -->
+        <div class="tab-panel active" id="panel-summary" data-od-id="panel-summary">
+          <!-- Stats row -->
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-value">18</div>
+              <div class="stat-label">Total responses</div>
+              <span class="stat-delta up">↑ 12% vs last week</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">94%</div>
+              <div class="stat-label">Completion rate</div>
+              <span class="stat-delta up">↑ 5% vs last week</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">3.6</div>
+              <div class="stat-label">Avg. difficulty rating</div>
+              <span class="stat-delta down">↓ 0.2 vs last week</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">1.2h</div>
+              <div class="stat-label">Avg. time to complete</div>
+              <span class="stat-delta up">↓ 8% vs last week</span>
+            </div>
+          </div>
+
+          <!-- Q1: Did you complete the task? -->
+          <div class="report-card" data-od-id="summary-q1">
+            <div class="report-card-header">
+              <div>
+                <h3 class="report-card-title">1. Did you complete the assigned task?</h3>
+                <p class="report-card-meta">Multiple choice · 18 responses</p>
+              </div>
+              <div class="report-card-actions">
+                <button class="icon-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              </div>
+            </div>
+            <div class="pie-wrap">
+              <div class="pie-chart"><div class="pie-hole"></div></div>
+              <div class="pie-legend">
+                <div class="pie-legend-item"><span class="pie-legend-dot" style="background:var(--accent)"></span>Yes — 10 responses (56%)</div>
+                <div class="pie-legend-item"><span class="pie-legend-dot" style="background:var(--status-completed)"></span>No — 6 responses (33%)</div>
+                <div class="pie-legend-item"><span class="pie-legend-dot" style="background:var(--status-pending)"></span>Partially — 2 responses (11%)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q2: Difficulty rating -->
+          <div class="report-card" data-od-id="summary-q2">
+            <div class="report-card-header">
+              <div>
+                <h3 class="report-card-title">2. How would you rate the difficulty of this task?</h3>
+                <p class="report-card-meta">Linear scale (1–5) · 18 responses · Average: 3.6</p>
+              </div>
+              <div class="report-card-actions">
+                <button class="icon-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              </div>
+            </div>
+            <div class="scale-grid">
+              <div class="scale-cell">
+                <span class="scale-value">1</span>
+                <span class="scale-label">Very Easy</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:11%"></div></div>
+                <span class="scale-label">2</span>
+              </div>
+              <div class="scale-cell">
+                <span class="scale-value">2</span>
+                <span class="scale-label">Easy</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:22%"></div></div>
+                <span class="scale-label">4</span>
+              </div>
+              <div class="scale-cell">
+                <span class="scale-value">3</span>
+                <span class="scale-label">Moderate</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:50%"></div></div>
+                <span class="scale-label">9</span>
+              </div>
+              <div class="scale-cell">
+                <span class="scale-value">4</span>
+                <span class="scale-label">Hard</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:28%"></div></div>
+                <span class="scale-label">5</span>
+              </div>
+              <div class="scale-cell">
+                <span class="scale-value">5</span>
+                <span class="scale-label">Very Hard</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:17%"></div></div>
+                <span class="scale-label">3</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q3: Blockers -->
+          <div class="report-card" data-od-id="summary-q3">
+            <div class="report-card-header">
+              <div>
+                <h3 class="report-card-title">3. What blockers did you encounter?</h3>
+                <p class="report-card-meta">Short answer · 14 responses</p>
+              </div>
+              <div class="report-card-actions">
+                <button class="icon-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              </div>
+            </div>
+            <div class="response-list">
+              <div class="response-item">
+                <div class="response-author">
+                  <img class="response-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face" alt="">
+                  <span class="response-name">Sarah Chen</span>
+                  <span class="response-time">2 hours ago</span>
+                </div>
+                Waiting for approval from the compliance team delayed progress by 2 days.
+              </div>
+              <div class="response-item">
+                <div class="response-author">
+                  <img class="response-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" alt="">
+                  <span class="response-name">Marcus Johnson</span>
+                  <span class="response-time">5 hours ago</span>
+                </div>
+                The legacy API documentation was outdated, had to reverse-engineer the endpoints.
+              </div>
+              <div class="response-item">
+                <div class="response-author">
+                  <img class="response-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face" alt="">
+                  <span class="response-name">Emily Watson</span>
+                  <span class="response-time">1 day ago</span>
+                </div>
+                Cross-team dependencies were not clearly defined at kickoff.
+              </div>
+              <div class="response-item">
+                <div class="response-author">
+                  <img class="response-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face" alt="">
+                  <span class="response-name">David Park</span>
+                  <span class="response-time">1 day ago</span>
+                </div>
+                QA environment was down for scheduled maintenance during our testing window.
+              </div>
+              <div class="response-item" style="color:var(--muted);font-size:13px;text-align:center;padding:8px;">
+                + 10 more responses
+              </div>
+            </div>
+          </div>
+
+          <!-- Q4: Time taken -->
+          <div class="report-card" data-od-id="summary-q4">
+            <div class="report-card-header">
+              <div>
+                <h3 class="report-card-title">4. How long did the task take to complete?</h3>
+                <p class="report-card-meta">Multiple choice · 18 responses</p>
+              </div>
+              <div class="report-card-actions">
+                <button class="icon-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              </div>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-row">
+                <div class="bar-label">Less than 1 hour</div>
+                <div class="bar-track"><div class="bar-fill" style="width:17%"><span>3</span></div></div>
+                <div class="bar-count">3</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">1–2 hours</div>
+                <div class="bar-track"><div class="bar-fill" style="width:50%"><span>9</span></div></div>
+                <div class="bar-count">9</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">2–4 hours</div>
+                <div class="bar-track"><div class="bar-fill" style="width:28%"><span>5</span></div></div>
+                <div class="bar-count">5</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">More than 4 hours</div>
+                <div class="bar-track"><div class="bar-fill" style="width:6%"><span>1</span></div></div>
+                <div class="bar-count">1</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q5: Additional comments -->
+          <div class="report-card" data-od-id="summary-q5">
+            <div class="report-card-header">
+              <div>
+                <h3 class="report-card-title">5. Any additional comments or suggestions?</h3>
+                <p class="report-card-meta">Paragraph · 11 responses</p>
+              </div>
+              <div class="report-card-actions">
+                <button class="icon-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              </div>
+            </div>
+            <div class="response-list">
+              <div class="response-item">
+                <div class="response-author">
+                  <img class="response-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face" alt="">
+                  <span class="response-name">Aisha Patel</span>
+                  <span class="response-time">3 hours ago</span>
+                </div>
+                Would be helpful to have a shared checklist template for this type of task next time.
+              </div>
+              <div class="response-item">
+                <div class="response-author">
+                  <img class="response-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&crop=face" alt="">
+                  <span class="response-name">James Miller</span>
+                  <span class="response-time">6 hours ago</span>
+                </div>
+                The handoff between design and engineering could be smoother. Consider adding a formal review gate.
+              </div>
+              <div class="response-item" style="color:var(--muted);font-size:13px;text-align:center;padding:8px;">
+                + 9 more responses
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== QUESTION PANEL ===== -->
+        <div class="tab-panel" id="panel-question" data-od-id="panel-question">
+          <div class="question-card">
+            <div class="question-header">
+              <span class="question-number">Question 1 of 5</span>
+              <h3 class="question-text">Did you complete the assigned task?</h3>
+              <p class="question-type">Required · Multiple choice</p>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-row">
+                <div class="bar-label">Yes</div>
+                <div class="bar-track"><div class="bar-fill" style="width:56%"><span>10</span></div></div>
+                <div class="bar-count">10</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">No</div>
+                <div class="bar-track"><div class="bar-fill" style="width:33%"><span>6</span></div></div>
+                <div class="bar-count">6</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">Partially</div>
+                <div class="bar-track"><div class="bar-fill" style="width:11%"><span>2</span></div></div>
+                <div class="bar-count">2</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="question-card">
+            <div class="question-header">
+              <span class="question-number">Question 2 of 5</span>
+              <h3 class="question-text">How would you rate the difficulty of this task?</h3>
+              <p class="question-type">Required · Linear scale (1–5)</p>
+            </div>
+            <div class="scale-grid">
+              <div class="scale-cell">
+                <span class="scale-value">1</span>
+                <span class="scale-label">Very Easy</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:11%"></div></div>
+                <span class="scale-label">2</span>
+              </div>
+              <div class="scale-cell">
+                <span class="scale-value">2</span>
+                <span class="scale-label">Easy</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:22%"></div></div>
+                <span class="scale-label">4</span>
+              </div>
+              <div class="scale-cell">
+                <span class="scale-value">3</span>
+                <span class="scale-label">Moderate</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:50%"></div></div>
+                <span class="scale-label">9</span>
+              </div>
+              <div class="scale-cell">
+                <span class="scale-value">4</span>
+                <span class="scale-label">Hard</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:28%"></div></div>
+                <span class="scale-label">5</span>
+              </div>
+              <div class="scale-cell">
+                <span class="scale-value">5</span>
+                <span class="scale-label">Very Hard</span>
+                <div class="scale-bar"><div class="scale-bar-fill" style="width:17%"></div></div>
+                <span class="scale-label">3</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="question-card">
+            <div class="question-header">
+              <span class="question-number">Question 3 of 5</span>
+              <h3 class="question-text">What blockers did you encounter?</h3>
+              <p class="question-type">Optional · Short answer · 14 responses</p>
+            </div>
+            <div class="response-list">
+              <div class="response-item">Waiting for approval from the compliance team delayed progress by 2 days.</div>
+              <div class="response-item">The legacy API documentation was outdated, had to reverse-engineer the endpoints.</div>
+              <div class="response-item">Cross-team dependencies were not clearly defined at kickoff.</div>
+              <div class="response-item">QA environment was down for scheduled maintenance during our testing window.</div>
+              <div class="response-item">Missing access credentials to the staging server blocked setup.</div>
+              <div class="response-item" style="color:var(--muted);font-size:13px;text-align:center;padding:8px;">+ 8 more responses</div>
+            </div>
+          </div>
+
+          <div class="question-card">
+            <div class="question-header">
+              <span class="question-number">Question 4 of 5</span>
+              <h3 class="question-text">How long did the task take to complete?</h3>
+              <p class="question-type">Required · Multiple choice</p>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-row">
+                <div class="bar-label">Less than 1 hour</div>
+                <div class="bar-track"><div class="bar-fill" style="width:17%"><span>3</span></div></div>
+                <div class="bar-count">3</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">1–2 hours</div>
+                <div class="bar-track"><div class="bar-fill" style="width:50%"><span>9</span></div></div>
+                <div class="bar-count">9</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">2–4 hours</div>
+                <div class="bar-track"><div class="bar-fill" style="width:28%"><span>5</span></div></div>
+                <div class="bar-count">5</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">More than 4 hours</div>
+                <div class="bar-track"><div class="bar-fill" style="width:6%"><span>1</span></div></div>
+                <div class="bar-count">1</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="question-card">
+            <div class="question-header">
+              <span class="question-number">Question 5 of 5</span>
+              <h3 class="question-text">Any additional comments or suggestions?</h3>
+              <p class="question-type">Optional · Paragraph · 11 responses</p>
+            </div>
+            <div class="response-list">
+              <div class="response-item">Would be helpful to have a shared checklist template for this type of task next time.</div>
+              <div class="response-item">The handoff between design and engineering could be smoother. Consider adding a formal review gate.</div>
+              <div class="response-item">More context in the initial brief would have saved time on research.</div>
+              <div class="response-item">Great task — clear goals and well-defined acceptance criteria.</div>
+              <div class="response-item" style="color:var(--muted);font-size:13px;text-align:center;padding:8px;">+ 7 more responses</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== INDIVIDUAL PANEL ===== -->
+        <div class="tab-panel" id="panel-individual" data-od-id="panel-individual">
+          <div class="individual-list" id="individual-list">
+            <!-- Individual 1 -->
+            <div class="individual-row" data-detail="detail-1">
+              <img class="individual-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face" alt="">
+              <div class="individual-info">
+                <p class="individual-name">Sarah Chen</p>
+                <p class="individual-email">sarah.chen@company.com</p>
+              </div>
+              <div class="individual-meta">
+                <span class="individual-date">2 hours ago</span>
+                <svg class="individual-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div class="individual-detail" id="detail-1">
+              <p class="detail-q">1. Did you complete the assigned task?</p>
+              <p class="detail-a">Yes</p>
+              <p class="detail-q">2. How would you rate the difficulty?</p>
+              <p class="detail-a">4 — Hard</p>
+              <p class="detail-q">3. What blockers did you encounter?</p>
+              <p class="detail-a">Waiting for approval from the compliance team delayed progress by 2 days.</p>
+              <p class="detail-q">4. How long did the task take?</p>
+              <p class="detail-a">2–4 hours</p>
+              <p class="detail-q">5. Any additional comments?</p>
+              <p class="detail-a">Would be helpful to have a shared checklist template for this type of task next time.</p>
+            </div>
+
+            <!-- Individual 2 -->
+            <div class="individual-row" data-detail="detail-2">
+              <img class="individual-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" alt="">
+              <div class="individual-info">
+                <p class="individual-name">Marcus Johnson</p>
+                <p class="individual-email">marcus.johnson@company.com</p>
+              </div>
+              <div class="individual-meta">
+                <span class="individual-date">5 hours ago</span>
+                <svg class="individual-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div class="individual-detail" id="detail-2">
+              <p class="detail-q">1. Did you complete the assigned task?</p>
+              <p class="detail-a">Yes</p>
+              <p class="detail-q">2. How would you rate the difficulty?</p>
+              <p class="detail-a">3 — Moderate</p>
+              <p class="detail-q">3. What blockers did you encounter?</p>
+              <p class="detail-a">The legacy API documentation was outdated, had to reverse-engineer the endpoints.</p>
+              <p class="detail-q">4. How long did the task take?</p>
+              <p class="detail-a">1–2 hours</p>
+              <p class="detail-q">5. Any additional comments?</p>
+              <p class="detail-a">—</p>
+            </div>
+
+            <!-- Individual 3 -->
+            <div class="individual-row" data-detail="detail-3">
+              <img class="individual-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face" alt="">
+              <div class="individual-info">
+                <p class="individual-name">Emily Watson</p>
+                <p class="individual-email">emily.watson@company.com</p>
+              </div>
+              <div class="individual-meta">
+                <span class="individual-date">1 day ago</span>
+                <svg class="individual-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div class="individual-detail" id="detail-3">
+              <p class="detail-q">1. Did you complete the assigned task?</p>
+              <p class="detail-a">Partially</p>
+              <p class="detail-q">2. How would you rate the difficulty?</p>
+              <p class="detail-a">5 — Very Hard</p>
+              <p class="detail-q">3. What blockers did you encounter?</p>
+              <p class="detail-a">Cross-team dependencies were not clearly defined at kickoff.</p>
+              <p class="detail-q">4. How long did the task take?</p>
+              <p class="detail-a">More than 4 hours</p>
+              <p class="detail-q">5. Any additional comments?</p>
+              <p class="detail-a">More context in the initial brief would have saved time on research.</p>
+            </div>
+
+            <!-- Individual 4 -->
+            <div class="individual-row" data-detail="detail-4">
+              <img class="individual-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face" alt="">
+              <div class="individual-info">
+                <p class="individual-name">David Park</p>
+                <p class="individual-email">david.park@company.com</p>
+              </div>
+              <div class="individual-meta">
+                <span class="individual-date">1 day ago</span>
+                <svg class="individual-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div class="individual-detail" id="detail-4">
+              <p class="detail-q">1. Did you complete the assigned task?</p>
+              <p class="detail-a">Yes</p>
+              <p class="detail-q">2. How would you rate the difficulty?</p>
+              <p class="detail-a">2 — Easy</p>
+              <p class="detail-q">3. What blockers did you encounter?</p>
+              <p class="detail-a">QA environment was down for scheduled maintenance during our testing window.</p>
+              <p class="detail-q">4. How long did the task take?</p>
+              <p class="detail-a">1–2 hours</p>
+              <p class="detail-q">5. Any additional comments?</p>
+              <p class="detail-a">Great task — clear goals and well-defined acceptance criteria.</p>
+            </div>
+
+            <!-- Individual 5 -->
+            <div class="individual-row" data-detail="detail-5">
+              <img class="individual-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face" alt="">
+              <div class="individual-info">
+                <p class="individual-name">Aisha Patel</p>
+                <p class="individual-email">aisha.patel@company.com</p>
+              </div>
+              <div class="individual-meta">
+                <span class="individual-date">3 hours ago</span>
+                <svg class="individual-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div class="individual-detail" id="detail-5">
+              <p class="detail-q">1. Did you complete the assigned task?</p>
+              <p class="detail-a">No</p>
+              <p class="detail-q">2. How would you rate the difficulty?</p>
+              <p class="detail-a">3 — Moderate</p>
+              <p class="detail-q">3. What blockers did you encounter?</p>
+              <p class="detail-a">Missing access credentials to the staging server blocked setup.</p>
+              <p class="detail-q">4. How long did the task take?</p>
+              <p class="detail-a">2–4 hours</p>
+              <p class="detail-q">5. Any additional comments?</p>
+              <p class="detail-a">The handoff between design and engineering could be smoother. Consider adding a formal review gate.</p>
+            </div>
+
+            <div style="padding:12px 0;text-align:center;color:var(--muted);font-size:13px;">
+              + 13 more respondents
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* ─── Tab switching ────────────────────────────────────────────── */
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        tabs.forEach(t => t.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-' + target).classList.add('active');
+      });
+    });
+
+    /* ─── Individual expand/collapse ───────────────────────────────── */
+    document.querySelectorAll('.individual-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const detailId = row.dataset.detail;
+        const detail = document.getElementById(detailId);
+        const isOpen = detail.classList.contains('open');
+        // close all
+        document.querySelectorAll('.individual-detail').forEach(d => d.classList.remove('open'));
+        document.querySelectorAll('.individual-row').forEach(r => r.classList.remove('expanded'));
+        if (!isOpen) {
+          detail.classList.add('open');
+          row.classList.add('expanded');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
