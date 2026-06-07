@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quarterly Compliance Review - Work Fusion</title>
+  <style>
+    /* ─── tokens ───────────────────────────────────────────────────── */
+    :root {
+      /* Work Fusion palette extracted from reference image */
+      --bg:        #f8f9fa;   /* sidebar / page background */
+      --surface:   #ffffff;   /* content cards, table bg */
+      --fg:        #111827;   /* primary text */
+      --muted:     #6b7280;   /* secondary text, captions */
+      --border:    #e5e7eb;   /* dividers, table borders */
+      --accent:    #7c3aed;   /* primary purple */
+
+      /* derived tones */
+      --accent-soft:   #ede9fe; /* active nav bg, light purple */
+      --accent-hover:  #6d28d9; /* darker purple for hover */
+      --accent-on:     #ffffff; /* text on accent */
+
+      /* semantic status colors */
+      --status-inprogress: #7c3aed;
+      --status-inprogress-bg: #ede9fe;
+      --status-pending: #d97706;
+      --status-pending-bg: #fef3c7;
+      --status-completed: #059669;
+      --status-completed-bg: #d1fae5;
+      --status-cancelled: #dc2626;
+      --status-cancelled-bg: #fee2e2;
+
+      /* priority colors */
+      --priority-urgent: #dc2626;
+      --priority-normal: #3b82f6;
+      --priority-low: #6b7280;
+
+      /* utility colors */
+      --border-hover: #d1d5db;
+      --hover-bg: #f9fafb;
+
+      /* type */
+      --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+      /* spacing */
+      --sidebar-w: 260px;
+      --header-h: 64px;
+      --gap-xs: 4px;
+      --gap-sm: 8px;
+      --gap-md: 16px;
+      --gap-lg: 24px;
+      --gap-xl: 32px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 9999px;
+    }
+
+    /* ─── reset & base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; background: none; border: none; padding: 0; }
+    input { font: inherit; }
+    ul, ol { margin: 0; padding: 0; list-style: none; }
+
+    /* ─── app shell ────────────────────────────────────────────────── */
+    .app {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ─── sidebar ──────────────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: var(--gap-lg) var(--gap-md);
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: var(--gap-xl);
+      padding-left: 4px;
+    }
+    .sidebar-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: var(--radius-md);
+      display: grid;
+      place-items: center;
+      color: var(--accent-on);
+      flex-shrink: 0;
+    }
+    .sidebar-logo-icon svg { width: 18px; height: 18px; }
+    .sidebar-logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+
+    .nav-section { margin-bottom: var(--gap-md); }
+    .nav-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-radius: var(--radius-sm);
+    }
+    .nav-section-toggle {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .nav-section-toggle:hover { color: var(--fg); }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--fg);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: rgba(0,0,0,0.03); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .nav-item.active .nav-item-icon { color: var(--accent); }
+    .nav-item-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-item-icon svg { width: 18px; height: 18px; }
+    .nav-item-label { flex: 1; }
+
+    /* ─── main area ────────────────────────────────────────────────── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* ─── top bar ──────────────────────────────────────────────────── */
+    .topbar {
+      height: var(--header-h);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--gap-xl);
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-md);
+    }
+    .topbar-back {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .topbar-back:hover { background: var(--bg); border-color: var(--border-hover); }
+    .topbar-back svg { width: 16px; height: 16px; }
+    .topbar-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--fg);
+    }
+    .topbar-breadcrumb svg { width: 16px; height: 16px; color: var(--muted); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+    }
+    .topbar-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: background 0.12s ease, color 0.12s ease;
+      position: relative;
+    }
+    .topbar-btn:hover { background: var(--bg); color: var(--fg); }
+    .topbar-btn svg { width: 18px; height: 18px; }
+    .topbar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-pill);
+      object-fit: cover;
+      margin-left: 2px;
+    }
+    .topbar-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+    }
+
+    /* ─── content ──────────────────────────────────────────────────── */
+    .content {
+      flex: 1;
+      padding: var(--gap-xl);
+      overflow-y: auto;
+    }
+
+    /* ─── page header ──────────────────────────────────────────────── */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--gap-xl);
+      gap: var(--gap-lg);
+    }
+    .page-header-left {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--gap-md);
+    }
+    .page-header-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-soft);
+      border-radius: var(--radius-md);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .page-header-icon svg { width: 24px; height: 24px; }
+    .page-header-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin: 0 0 4px;
+    }
+    .page-header-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: var(--accent);
+      color: var(--accent-on);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      transition: background 0.12s ease;
+      flex-shrink: 0;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    /* status badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .badge-inprogress { background: var(--status-inprogress-bg); color: var(--status-inprogress); }
+    .badge-inprogress .badge-dot { background: var(--status-inprogress); }
+    .badge-pending { background: var(--status-pending-bg); color: var(--status-pending); }
+    .badge-pending .badge-dot { background: var(--status-pending); }
+    .badge-completed { background: var(--status-completed-bg); color: var(--status-completed); }
+    .badge-completed .badge-dot { background: var(--status-completed); }
+    .badge-cancelled { background: var(--status-cancelled-bg); color: var(--status-cancelled); }
+    .badge-cancelled .badge-dot { background: var(--status-cancelled); }
+
+    /* priority */
+    .priority {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .priority-icon { width: 16px; height: 16px; flex-shrink: 0; }
+    .priority-urgent { color: var(--priority-urgent); }
+    .priority-normal { color: var(--priority-normal); }
+    .priority-low { color: var(--priority-low); }
+
+    /* recurrence */
+    .recurrence {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .recurrence-icon { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
+
+    /* ─── task detail page ─────────────────────────────────────────── */
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      flex-wrap: wrap;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn-secondary:hover { background: var(--bg); border-color: var(--border-hover); }
+    .btn-secondary svg { width: 16px; height: 16px; }
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: var(--gap-lg);
+      align-items: start;
+    }
+    .detail-main,
+    .detail-side {
+      display: grid;
+      gap: var(--gap-lg);
+      min-width: 0;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--gap-md);
+    }
+    .summary-card,
+    .detail-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+    }
+    .summary-card { padding: var(--gap-md); }
+    .summary-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .summary-value {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--fg);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .summary-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .detail-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--gap-md);
+      padding: var(--gap-lg);
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-card-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .detail-card-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .task-tabs {
+      display: flex;
+      gap: var(--gap-xs);
+      padding: 0 var(--gap-lg);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .task-tab {
+      position: relative;
+      padding: 14px 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .task-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .task-panel {
+      display: none;
+      padding: var(--gap-lg);
+    }
+    .task-panel.active { display: block; }
+    .detail-copy {
+      max-width: 720px;
+      margin: 0 0 var(--gap-lg);
+      color: var(--fg);
+      font-size: 15px;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-lg);
+    }
+    .field-box {
+      padding: var(--gap-md);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+    }
+    .field-label {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .field-value {
+      margin: 0;
+      color: var(--fg);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .checklist {
+      display: grid;
+      gap: var(--gap-sm);
+      margin-top: var(--gap-md);
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--fg);
+      text-align: left;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .check-item:hover { background: var(--bg); }
+    .check-item.done { border-color: var(--status-completed); background: var(--status-completed-bg); }
+    .check-mark {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--border-hover);
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: transparent;
+    }
+    .check-item.done .check-mark {
+      border-color: var(--status-completed);
+      background: var(--status-completed);
+      color: #fff;
+    }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .mini-table th,
+    .mini-table td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .mini-table th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--bg);
+      white-space: nowrap;
+    }
+    .mini-table tr:last-child td { border-bottom: 0; }
+    .assignee {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .assignee-name { font-weight: 600; color: var(--fg); }
+    .assignee-meta { font-size: 12px; color: var(--muted); }
+    .side-card {
+      padding: var(--gap-lg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+    }
+    .side-title {
+      margin: 0 0 var(--gap-md);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .side-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+    }
+    .side-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-md);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .side-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .side-key { color: var(--muted); font-size: 13px; }
+    .side-value { font-weight: 600; text-align: right; }
+    .progress-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--border);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-fill {
+      width: 72%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .timeline-dot {
+      width: 10px;
+      height: 10px;
+      margin: 5px 4px 0;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .timeline-copy { margin: 0; font-size: 13px; color: var(--fg); }
+    .timeline-time { color: var(--muted); font-size: 12px; }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--fg);
+      color: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 10;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── responsive ───────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .sidebar { display: none; }
+      .page-header { flex-direction: column; }
+      .detail-layout { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .content { padding: var(--gap-md); }
+      .topbar { padding: 0 var(--gap-md); }
+      .summary-grid, .field-grid { grid-template-columns: 1fr; }
+      .detail-card-header, .page-header { align-items: stretch; }
+      .detail-actions { width: 100%; }
+      .detail-actions .btn-primary,
+      .detail-actions .btn-secondary { justify-content: center; flex: 1; }
+      .mini-table { min-width: 680px; }
+      .task-panel { overflow-x: auto; }
+    }
+    /* ─── global onboarding help ─────────────────────────────────── */
+    .sidebar:has(.wf-sidebar-cta) { display: flex; flex-direction: column; }
+    .wf-sidebar-spacer { flex: 1 1 auto; min-height: 24px; }
+    .wf-sidebar-cta {
+      display: block;
+      margin-top: auto;
+      padding: 18px;
+      border: 1px solid color-mix(in srgb, var(--accent, #7c3aed) 16%, transparent);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--accent, #7c3aed) 7%, var(--surface, #fff));
+      color: var(--fg, #111827);
+      text-decoration: none;
+    }
+    .wf-sidebar-cta:hover { border-color: color-mix(in srgb, var(--accent, #7c3aed) 28%, transparent); background: color-mix(in srgb, var(--accent, #7c3aed) 10%, var(--surface, #fff)); }
+    .wf-sidebar-cta-title { display: flex; align-items: center; gap: 10px; color: var(--accent, #7c3aed); font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+    .wf-sidebar-cta-title svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .wf-sidebar-cta-copy { margin: 0 0 12px; color: var(--muted, #6b7280); font-size: 13px; line-height: 1.55; }
+    .wf-sidebar-cta-action { display: inline-flex; align-items: center; gap: 8px; color: var(--accent, #7c3aed); font-size: 13px; font-weight: 800; }
+    .wf-sidebar-cta-action svg { width: 16px; height: 16px; }
+
+    .wf-page-tip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 var(--gap-lg, 24px);
+      padding: 16px 18px;
+      border: 1px solid color-mix(in srgb, var(--accent, #7c3aed) 18%, transparent);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--accent, #7c3aed) 6%, var(--surface, #fff));
+      color: var(--accent, #7c3aed);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .wf-page-tip svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .wf-page-tip strong { color: var(--accent, #7c3aed); font-weight: 800; }
+    .wf-page-tip span { color: color-mix(in srgb, var(--accent, #7c3aed) 84%, #111827); }
+
+    .wf-onboarding-modal[hidden] { display: none; }
+    .wf-onboarding-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 32px; }
+    .wf-onboarding-backdrop { position: absolute; inset: 0; background: rgba(17, 24, 39, 0.48); backdrop-filter: blur(2px); }
+    .wf-onboarding-dialog {
+      position: relative;
+      width: min(960px, 100%);
+      max-height: min(760px, calc(100vh - 48px));
+      overflow: hidden;
+      border-radius: 22px;
+      background: var(--surface, #fff);
+      box-shadow: 0 32px 90px rgba(17, 24, 39, 0.28);
+    }
+    .wf-onboarding-close { position: absolute; top: 28px; right: 28px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted, #6b7280); border-radius: 50%; z-index: 2; }
+    .wf-onboarding-close:hover { background: var(--bg, #f8f9fa); color: var(--fg, #111827); }
+    .wf-onboarding-content { padding: 70px 72px 56px; text-align: center; overflow: auto; max-height: min(760px, calc(100vh - 48px)); }
+    .wf-onboarding-mark { width: 64px; height: 64px; display: grid; place-items: center; margin: 0 auto 24px; border-radius: 18px; background: var(--accent-soft, #ede9fe); color: var(--accent, #7c3aed); }
+    .wf-onboarding-mark svg { width: 36px; height: 36px; }
+    .wf-onboarding-content h2 { margin: 0 0 14px; color: var(--fg, #111827); font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.035em; }
+    .wf-onboarding-lead { max-width: 740px; margin: 0 auto 42px; color: var(--muted, #6b7280); font-size: 18px; line-height: 1.65; }
+    .wf-onboarding-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; align-items: stretch; margin-bottom: 44px; }
+    .wf-onboarding-step { position: relative; min-height: 190px; padding: 28px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border, #e5e7eb); border-radius: 18px; background: var(--bg, #f8f9fa); }
+    .wf-onboarding-step:not(:last-child)::after { content: '→'; position: absolute; right: -26px; top: 50%; transform: translateY(-50%); color: var(--accent, #7c3aed); font-size: 34px; line-height: 1; }
+    .wf-step-number { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 18px; border-radius: 50%; background: var(--accent, #7c3aed); color: var(--accent-on, #fff); font-weight: 800; font-size: 20px; }
+    .wf-onboarding-step h3 { margin: 0; color: var(--fg, #111827); font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; }
+    .wf-onboarding-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .wf-onboarding-primary, .wf-onboarding-secondary, .wf-onboarding-skip { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 22px; border-radius: 12px; font-weight: 800; font-size: 15px; }
+    .wf-onboarding-primary { background: var(--accent, #7c3aed); color: var(--accent-on, #fff); }
+    .wf-onboarding-primary:hover { background: var(--accent-hover, #6d28d9); }
+    .wf-onboarding-secondary { border: 1px solid var(--border, #e5e7eb); color: var(--fg, #111827); background: var(--surface, #fff); }
+    .wf-onboarding-secondary:hover { background: var(--bg, #f8f9fa); }
+    .wf-onboarding-skip { color: var(--muted, #6b7280); }
+    .wf-onboarding-skip:hover { color: var(--fg, #111827); }
+
+    @media (max-width: 920px) {
+      .wf-page-tip { align-items: flex-start; }
+      .wf-onboarding-modal { padding: 16px; }
+      .wf-onboarding-content { padding: 54px 22px 28px; }
+      .wf-onboarding-close { top: 14px; right: 14px; }
+      .wf-onboarding-flow { grid-template-columns: 1fr; gap: 14px; margin-bottom: 28px; }
+      .wf-onboarding-step { min-height: auto; padding: 22px 18px; }
+      .wf-onboarding-step:not(:last-child)::after { display: none; }
+      .wf-onboarding-lead { font-size: 16px; margin-bottom: 28px; }
+      .wf-onboarding-actions { align-items: stretch; flex-direction: column; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" data-od-id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 4l8 8 8-8"/></svg>
+        </div>
+        <span class="sidebar-logo-text">Work Fusion.</span>
+      </div>
+
+      <div class="nav-section">
+        <a href="index.html" class="nav-item">
+          <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+          <span class="nav-item-label">Dashboards</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-header">
+          <span>Activity</span>
+          <button class="nav-section-toggle">−</button>
+        </div>
+        <a href="task-template.html" class="nav-item">
+          <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <span class="nav-item-label">Task Template</span>
+        </a>
+        <a href="index.html" class="nav-item active">
+          <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <span class="nav-item-label">Task Management</span>
+        </a>
+        <a href="task-form-report.html" class="nav-item">
+          <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+          <span class="nav-item-label">Form Management</span>
+        </a>
+      </div>
+      <div class="wf-sidebar-spacer"></div>
+      <button class="wf-sidebar-cta" type="button" data-wf-open-onboarding>
+        <span class="wf-sidebar-cta-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Getting Started</span></span>
+        <p class="wf-sidebar-cta-copy">Workflow: Organization → Forms → Templates → Tasks → Reports.</p>
+        <span class="wf-sidebar-cta-action">View Workflow <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+      </button>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Top bar -->
+      <header class="topbar" data-od-id="topbar">
+        <div class="topbar-left">
+          <a href="index.html" class="topbar-back" aria-label="Back to Task Management">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </a>
+          <div class="topbar-breadcrumb">
+            <a href="index.html" style="color:var(--muted);">Task Management</a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <span>Quarterly Compliance Review</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+          <button class="topbar-btn" aria-label="Notifications" style="position:relative;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="topbar-badge"></span>
+          </button>
+          <button class="topbar-btn" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
+          <button class="topbar-btn" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+          <img class="topbar-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face" alt="User avatar" />
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="content">
+        <!-- Task detail header -->
+        <div class="page-header" data-od-id="task-detail-header">
+          <div class="page-header-left">
+            <div class="page-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div>
+              <h1 class="page-header-title">Quarterly Compliance Review</h1>
+              <p class="page-header-sub">Rimanao Cita Paramitha, Divisi Teknik - Monthly recurrence - Never ends</p>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <a href="task-form-report.html" class="btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Open Report
+            </a>
+            <button class="btn-primary" id="markReviewed" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg>
+              Mark Reviewed
+            </button>
+          </div>
+        </div>
+
+        <div class="wf-page-tip" data-od-id="page-onboarding-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><strong>Task Detail</strong><span> shows the current assignment setup, assignee progress, submissions, and follow-up actions for one recurring task.</span></div>
+
+        <div class="summary-grid" data-od-id="task-summary-cards">
+          <div class="summary-card">
+            <span class="summary-label">Status</span>
+            <div class="summary-value"><span class="badge badge-inprogress"><span class="badge-dot"></span>In Progress</span></div>
+            <div class="summary-note">12 of 18 assignees submitted</div>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Priority</span>
+            <div class="summary-value"><span class="priority priority-urgent"><svg class="priority-icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg> Urgent</span></div>
+            <div class="summary-note">Compliance team escalation</div>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Current window</span>
+            <div class="summary-value">8-14 Jun</div>
+            <div class="summary-note">Monthly cycle, closes Friday</div>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Report</span>
+            <div class="summary-value">18 responses</div>
+            <div class="summary-note">6 need follow up</div>
+          </div>
+        </div>
+
+        <div class="detail-layout" data-od-id="task-detail-layout">
+          <div class="detail-main">
+            <section class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <h2 class="detail-card-title">Task workspace</h2>
+                  <p class="detail-card-sub">Review task setup, assignee progress, and submitted completion data.</p>
+                </div>
+                <span class="recurrence"><svg class="recurrence-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Monthly</span>
+              </div>
+
+              <div class="task-tabs" role="tablist" aria-label="Task detail tabs">
+                <button class="task-tab active" type="button" data-detail-tab="overview">Overview</button>
+                <button class="task-tab" type="button" data-detail-tab="assignees">Assignees</button>
+                <button class="task-tab" type="button" data-detail-tab="submissions">Submissions</button>
+              </div>
+
+              <div class="task-panel active" id="detail-overview">
+                <p class="detail-copy">This recurring task collects quarterly compliance evidence from the engineering division. Owners must confirm completion, note blockers, and report time spent before the monthly compliance review closes.</p>
+                <div class="field-grid">
+                  <div class="field-box">
+                    <p class="field-label">Owner</p>
+                    <p class="field-value">Rimanao Cita Paramitha</p>
+                  </div>
+                  <div class="field-box">
+                    <p class="field-label">Department</p>
+                    <p class="field-value">Divisi Teknik</p>
+                  </div>
+                  <div class="field-box">
+                    <p class="field-label">Start date</p>
+                    <p class="field-value">Monday, 8 Jun 2026</p>
+                  </div>
+                  <div class="field-box">
+                    <p class="field-label">End condition</p>
+                    <p class="field-value">Never</p>
+                  </div>
+                </div>
+                <h3 class="detail-card-title">Acceptance checklist</h3>
+                <div class="checklist">
+                  <button class="check-item done" type="button">
+                    <span class="check-mark"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    Compliance evidence uploaded by each active assignee.
+                  </button>
+                  <button class="check-item done" type="button">
+                    <span class="check-mark"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    Completion report reviewed by task owner.
+                  </button>
+                  <button class="check-item" type="button">
+                    <span class="check-mark"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    Follow up open blockers before the cycle closes.
+                  </button>
+                </div>
+              </div>
+
+              <div class="task-panel" id="detail-assignees">
+                <table class="mini-table" aria-label="Task assignee progress">
+                  <thead>
+                    <tr>
+                      <th>Assignee</th>
+                      <th>Status</th>
+                      <th>Last update</th>
+                      <th>Evidence</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="assignee"><span class="avatar">RC</span><div><div class="assignee-name">Rimanao Cita Paramitha</div><div class="assignee-meta">Divisi Teknik</div></div></div></td>
+                      <td><span class="badge badge-completed"><span class="badge-dot"></span>Completed</span></td>
+                      <td>2 hours ago</td>
+                      <td>3 files</td>
+                    </tr>
+                    <tr>
+                      <td><div class="assignee"><span class="avatar">AD</span><div><div class="assignee-name">Alya Dhaniswara</div><div class="assignee-meta">Engineering Ops</div></div></div></td>
+                      <td><span class="badge badge-inprogress"><span class="badge-dot"></span>In Progress</span></td>
+                      <td>Today, 10:15</td>
+                      <td>1 file</td>
+                    </tr>
+                    <tr>
+                      <td><div class="assignee"><span class="avatar">BT</span><div><div class="assignee-name">Bima Tanaya</div><div class="assignee-meta">Infrastructure</div></div></div></td>
+                      <td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td>
+                      <td>Yesterday</td>
+                      <td>None</td>
+                    </tr>
+                    <tr>
+                      <td><div class="assignee"><span class="avatar">LS</span><div><div class="assignee-name">Laras Sasmita</div><div class="assignee-meta">QA</div></div></div></td>
+                      <td><span class="badge badge-completed"><span class="badge-dot"></span>Completed</span></td>
+                      <td>Yesterday</td>
+                      <td>2 files</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="task-panel" id="detail-submissions">
+                <table class="mini-table" aria-label="Task submission summary">
+                  <thead>
+                    <tr>
+                      <th>Question</th>
+                      <th>Top answer</th>
+                      <th>Needs review</th>
+                      <th>Report</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Did you complete the assigned task?</td>
+                      <td>Yes - 10 responses</td>
+                      <td>8 responses</td>
+                      <td><a href="task-form-report.html" class="btn-secondary">Open</a></td>
+                    </tr>
+                    <tr>
+                      <td>How would you rate the difficulty?</td>
+                      <td>Moderate - 8 responses</td>
+                      <td>3 responses</td>
+                      <td><a href="task-form-report.html" class="btn-secondary">Open</a></td>
+                    </tr>
+                    <tr>
+                      <td>How long did the task take?</td>
+                      <td>1-2 hours - 7 responses</td>
+                      <td>2 responses</td>
+                      <td><a href="task-form-report.html" class="btn-secondary">Open</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <aside class="detail-side">
+            <section class="side-card" data-od-id="completion-progress">
+              <h2 class="side-title">Completion progress</h2>
+              <div class="summary-value">72%</div>
+              <div class="progress-track"><div class="progress-fill"></div></div>
+              <p class="summary-note">12 submitted, 4 pending, 2 blocked</p>
+            </section>
+
+            <section class="side-card" data-od-id="schedule-card">
+              <h2 class="side-title">Schedule</h2>
+              <div class="side-list">
+                <div class="side-row"><span class="side-key">Recurrence</span><span class="side-value">Monthly</span></div>
+                <div class="side-row"><span class="side-key">Next due</span><span class="side-value">14 Jun 2026</span></div>
+                <div class="side-row"><span class="side-key">Ends</span><span class="side-value">Never</span></div>
+              </div>
+            </section>
+
+            <section class="side-card" data-od-id="report-shortcut">
+              <h2 class="side-title">Completion report</h2>
+              <p class="detail-card-sub">Summary, Question, Individual, and Sheet View are available for this task.</p>
+              <a href="task-form-report.html" class="btn-primary" style="margin-top:16px;width:100%;justify-content:center;">View Report</a>
+            </section>
+
+            <section class="side-card" data-od-id="activity-feed">
+              <h2 class="side-title">Recent activity</h2>
+              <div class="timeline">
+                <div class="timeline-item"><span class="timeline-dot"></span><p class="timeline-copy">Laras submitted completion evidence.<br><span class="timeline-time">2 hours ago</span></p></div>
+                <div class="timeline-item"><span class="timeline-dot"></span><p class="timeline-copy">Bima was reminded about pending blockers.<br><span class="timeline-time">Yesterday</span></p></div>
+                <div class="timeline-item"><span class="timeline-dot"></span><p class="timeline-copy">Monthly recurrence generated the current cycle.<br><span class="timeline-time">8 Jun 2026</span></p></div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Task reviewed</div>
+  <script>
+    const detailTabs = document.querySelectorAll('.task-tab');
+    const detailPanels = document.querySelectorAll('.task-panel');
+    const toast = document.getElementById('toast');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.setTimeout(() => toast.classList.remove('show'), 1400);
+    }
+
+    detailTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.detailTab;
+        detailTabs.forEach(item => item.classList.remove('active'));
+        detailPanels.forEach(panel => panel.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('detail-' + target).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.check-item').forEach(item => {
+      item.addEventListener('click', () => {
+        item.classList.toggle('done');
+        showToast(item.classList.contains('done') ? 'Checklist item completed' : 'Checklist item reopened');
+      });
+    });
+
+    document.getElementById('markReviewed').addEventListener('click', () => {
+      showToast('Task marked as reviewed');
+    });
+  </script>
+  <div class="wf-onboarding-modal" id="wfOnboardingModal" role="dialog" aria-modal="true" aria-labelledby="wfOnboardingTitle" hidden>
+    <div class="wf-onboarding-backdrop" data-wf-close-onboarding></div>
+    <div class="wf-onboarding-dialog">
+      <button class="wf-onboarding-close" type="button" data-wf-close-onboarding aria-label="Close onboarding"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <div class="wf-onboarding-content">
+        <div class="wf-onboarding-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 8.5 6.5 12 16l3.5-9.5L20 16"/></svg></div>
+        <h2 id="wfOnboardingTitle">Welcome to Work Fusion</h2>
+        <p class="wf-onboarding-lead">Work Fusion membantu organisasi mengelola pekerjaan berbasis form: mulai dari akses organisasi, pembuatan form, template tugas berulang, penugasan karyawan, sampai laporan yang bisa diaudit.</p>
+        <div class="wf-onboarding-flow" aria-label="Work Fusion workflow">
+          <div class="wf-onboarding-step"><span class="wf-step-number">1</span><h3>Set up Organization & Users</h3></div>
+          <div class="wf-onboarding-step"><span class="wf-step-number">2</span><h3>Create reusable Forms</h3></div>
+          <div class="wf-onboarding-step"><span class="wf-step-number">3</span><h3>Link Forms to Task Templates</h3></div>
+          <div class="wf-onboarding-step"><span class="wf-step-number">4</span><h3>Assign Tasks to employees</h3></div>
+        </div>
+        <div class="wf-onboarding-actions">
+          <a class="wf-onboarding-primary" href="organization-access-2.html">✓ Start Setup</a>
+          <a class="wf-onboarding-secondary" href="index.html">Explore Dashboard</a>
+          <button class="wf-onboarding-skip" type="button" data-wf-close-onboarding>Skip for now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('wfOnboardingModal');
+      if (!modal) return;
+      const storageKey = 'work-fusion-onboarding-seen';
+      const openers = document.querySelectorAll('[data-wf-open-onboarding]');
+      const closers = document.querySelectorAll('[data-wf-close-onboarding]');
+      function markSeen() {
+        try { localStorage.setItem(storageKey, '1'); } catch (error) {}
+      }
+      function hasSeen() {
+        try { return localStorage.getItem(storageKey) === '1'; } catch (error) { return true; }
+      }
+      function openDialog() { modal.hidden = false; }
+      function closeDialog() { modal.hidden = true; markSeen(); }
+      openers.forEach((button) => button.addEventListener('click', openDialog));
+      closers.forEach((button) => button.addEventListener('click', closeDialog));
+      document.querySelectorAll('.wf-onboarding-actions a').forEach((link) => {
+        link.addEventListener('click', markSeen);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (!modal.hidden && event.key === 'Escape') closeDialog();
+      });
+      if (!hasSeen()) window.setTimeout(openDialog, 450);
+    })();
+  </script>
+</body>
+</html>

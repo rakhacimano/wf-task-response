@@ -386,6 +386,139 @@
     .question-text { font-size: 16px; font-weight: 600; color: var(--fg); margin: 0 0 4px; }
     .question-type { font-size: 13px; color: var(--muted); margin: 0; }
 
+    /* ─── sheet view ──────────────────────────────────────────────── */
+    .sheet-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .sheet-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-md);
+      padding: var(--gap-md) var(--gap-lg);
+      border-bottom: 1px solid var(--border);
+      background: var(--hover-bg);
+    }
+    .sheet-toolbar-left,
+    .sheet-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      min-width: 0;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--fg);
+      letter-spacing: -0.01em;
+    }
+    .sheet-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .sheet-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .sheet-chip:hover { background: var(--bg); border-color: var(--border-hover); }
+    .sheet-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .sheet-chip.active svg { color: var(--accent); }
+    .sheet-chip svg { width: 14px; height: 14px; color: var(--muted); }
+    .sheet-table-wrap {
+      width: 100%;
+      max-height: 620px;
+      overflow: auto;
+      background: var(--surface);
+    }
+    .sheet-grid {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+      color: var(--fg);
+    }
+    .sheet-grid th,
+    .sheet-grid td {
+      height: 40px;
+      padding: 9px 12px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+      background: var(--surface);
+    }
+    .sheet-grid thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .sheet-corner,
+    .sheet-row-num {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      width: 44px;
+      min-width: 44px;
+      max-width: 44px;
+      text-align: center !important;
+      color: var(--muted);
+      background: var(--bg) !important;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .sheet-grid tbody .sheet-row-num { z-index: 2; }
+    .sheet-name { font-weight: 600; color: var(--fg); }
+    .sheet-muted { color: var(--muted); }
+    .sheet-status {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sheet-status.done { background: var(--status-completed-bg); color: var(--status-completed); }
+    .sheet-status.partial { background: var(--status-pending-bg); color: var(--status-pending); }
+    .sheet-status.blocked { background: var(--status-cancelled-bg); color: var(--status-cancelled); }
+    .sheet-grid tbody tr:hover td {
+      background: var(--hover-bg);
+    }
+    .sheet-grid td.selected {
+      box-shadow: inset 0 0 0 2px var(--accent);
+      background: var(--accent-soft);
+    }
+    .sheet-response {
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* ─── scale/rating blocks ────────────────────────────────────── */
     .scale-grid {
       display: grid;
@@ -476,6 +609,11 @@
       .report-card-meta { font-size: 12px; }
       .question-text { font-size: 15px; }
       .question-type { font-size: 12px; }
+      .sheet-toolbar { flex-direction: column; align-items: stretch; padding: var(--gap-md); }
+      .sheet-toolbar-left, .sheet-toolbar-right { justify-content: space-between; }
+      .sheet-table-wrap { max-height: 520px; }
+      .sheet-grid { min-width: 1040px; font-size: 12px; }
+      .sheet-grid th, .sheet-grid td { height: 36px; padding: 8px 10px; }
       .response-author { gap: 6px; }
       .response-avatar { width: 20px; height: 20px; }
       .response-name { font-size: 12px; }
@@ -492,6 +630,88 @@
       .icon-btn { width: 28px; height: 28px; }
       .icon-btn svg { width: 14px; height: 14px; }
     }
+    /* ─── global onboarding help ─────────────────────────────────── */
+    .sidebar:has(.wf-sidebar-cta) { display: flex; flex-direction: column; }
+    .wf-sidebar-spacer { flex: 1 1 auto; min-height: 24px; }
+    .wf-sidebar-cta {
+      display: block;
+      margin-top: auto;
+      padding: 18px;
+      border: 1px solid color-mix(in srgb, var(--accent, #7c3aed) 16%, transparent);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--accent, #7c3aed) 7%, var(--surface, #fff));
+      color: var(--fg, #111827);
+      text-decoration: none;
+    }
+    .wf-sidebar-cta:hover { border-color: color-mix(in srgb, var(--accent, #7c3aed) 28%, transparent); background: color-mix(in srgb, var(--accent, #7c3aed) 10%, var(--surface, #fff)); }
+    .wf-sidebar-cta-title { display: flex; align-items: center; gap: 10px; color: var(--accent, #7c3aed); font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+    .wf-sidebar-cta-title svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .wf-sidebar-cta-copy { margin: 0 0 12px; color: var(--muted, #6b7280); font-size: 13px; line-height: 1.55; }
+    .wf-sidebar-cta-action { display: inline-flex; align-items: center; gap: 8px; color: var(--accent, #7c3aed); font-size: 13px; font-weight: 800; }
+    .wf-sidebar-cta-action svg { width: 16px; height: 16px; }
+
+    .wf-page-tip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 var(--gap-lg, 24px);
+      padding: 16px 18px;
+      border: 1px solid color-mix(in srgb, var(--accent, #7c3aed) 18%, transparent);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--accent, #7c3aed) 6%, var(--surface, #fff));
+      color: var(--accent, #7c3aed);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .wf-page-tip svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .wf-page-tip strong { color: var(--accent, #7c3aed); font-weight: 800; }
+    .wf-page-tip span { color: color-mix(in srgb, var(--accent, #7c3aed) 84%, #111827); }
+
+    .wf-onboarding-modal[hidden] { display: none; }
+    .wf-onboarding-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 32px; }
+    .wf-onboarding-backdrop { position: absolute; inset: 0; background: rgba(17, 24, 39, 0.48); backdrop-filter: blur(2px); }
+    .wf-onboarding-dialog {
+      position: relative;
+      width: min(960px, 100%);
+      max-height: min(760px, calc(100vh - 48px));
+      overflow: hidden;
+      border-radius: 22px;
+      background: var(--surface, #fff);
+      box-shadow: 0 32px 90px rgba(17, 24, 39, 0.28);
+    }
+    .wf-onboarding-close { position: absolute; top: 28px; right: 28px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted, #6b7280); border-radius: 50%; z-index: 2; }
+    .wf-onboarding-close:hover { background: var(--bg, #f8f9fa); color: var(--fg, #111827); }
+    .wf-onboarding-content { padding: 70px 72px 56px; text-align: center; overflow: auto; max-height: min(760px, calc(100vh - 48px)); }
+    .wf-onboarding-mark { width: 64px; height: 64px; display: grid; place-items: center; margin: 0 auto 24px; border-radius: 18px; background: var(--accent-soft, #ede9fe); color: var(--accent, #7c3aed); }
+    .wf-onboarding-mark svg { width: 36px; height: 36px; }
+    .wf-onboarding-content h2 { margin: 0 0 14px; color: var(--fg, #111827); font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.035em; }
+    .wf-onboarding-lead { max-width: 740px; margin: 0 auto 42px; color: var(--muted, #6b7280); font-size: 18px; line-height: 1.65; }
+    .wf-onboarding-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; align-items: stretch; margin-bottom: 44px; }
+    .wf-onboarding-step { position: relative; min-height: 190px; padding: 28px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border, #e5e7eb); border-radius: 18px; background: var(--bg, #f8f9fa); }
+    .wf-onboarding-step:not(:last-child)::after { content: '→'; position: absolute; right: -26px; top: 50%; transform: translateY(-50%); color: var(--accent, #7c3aed); font-size: 34px; line-height: 1; }
+    .wf-step-number { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 18px; border-radius: 50%; background: var(--accent, #7c3aed); color: var(--accent-on, #fff); font-weight: 800; font-size: 20px; }
+    .wf-onboarding-step h3 { margin: 0; color: var(--fg, #111827); font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; }
+    .wf-onboarding-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .wf-onboarding-primary, .wf-onboarding-secondary, .wf-onboarding-skip { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 22px; border-radius: 12px; font-weight: 800; font-size: 15px; }
+    .wf-onboarding-primary { background: var(--accent, #7c3aed); color: var(--accent-on, #fff); }
+    .wf-onboarding-primary:hover { background: var(--accent-hover, #6d28d9); }
+    .wf-onboarding-secondary { border: 1px solid var(--border, #e5e7eb); color: var(--fg, #111827); background: var(--surface, #fff); }
+    .wf-onboarding-secondary:hover { background: var(--bg, #f8f9fa); }
+    .wf-onboarding-skip { color: var(--muted, #6b7280); }
+    .wf-onboarding-skip:hover { color: var(--fg, #111827); }
+
+    @media (max-width: 920px) {
+      .wf-page-tip { align-items: flex-start; }
+      .wf-onboarding-modal { padding: 16px; }
+      .wf-onboarding-content { padding: 54px 22px 28px; }
+      .wf-onboarding-close { top: 14px; right: 14px; }
+      .wf-onboarding-flow { grid-template-columns: 1fr; gap: 14px; margin-bottom: 28px; }
+      .wf-onboarding-step { min-height: auto; padding: 22px 18px; }
+      .wf-onboarding-step:not(:last-child)::after { display: none; }
+      .wf-onboarding-lead { font-size: 16px; margin-bottom: 28px; }
+      .wf-onboarding-actions { align-items: stretch; flex-direction: column; }
+    }
+
   </style>
 </head>
 <body>
@@ -514,7 +734,7 @@
 
       <div class="nav-section">
         <div class="nav-section-header"><span>Activity</span></div>
-        <a href="index.html" class="nav-item">
+        <a href="task-template.html" class="nav-item">
           <div class="nav-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
           <span class="nav-item-label">Task Template</span>
         </a>
@@ -527,6 +747,12 @@
           <span class="nav-item-label">Form Management</span>
         </a>
       </div>
+      <div class="wf-sidebar-spacer"></div>
+      <button class="wf-sidebar-cta" type="button" data-wf-open-onboarding>
+        <span class="wf-sidebar-cta-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Getting Started</span></span>
+        <p class="wf-sidebar-cta-copy">Workflow: Organization → Forms → Templates → Tasks → Reports.</p>
+        <span class="wf-sidebar-cta-action">View Workflow <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+      </button>
     </aside>
 
     <!-- Main -->
@@ -580,11 +806,14 @@
           </div>
         </div>
 
+        <div class="wf-page-tip" data-od-id="page-onboarding-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><strong>Reports</strong><span> turn submitted form answers into Summary, Question, Individual, and Sheet View data for review or export.</span></div>
+
         <!-- Tabs -->
         <div class="tabs" data-od-id="tabs">
           <button class="tab active" data-tab="summary">Summary</button>
           <button class="tab" data-tab="question">Question<span class="tab-badge">5</span></button>
           <button class="tab" data-tab="individual">Individual<span class="tab-badge">18</span></button>
+          <button class="tab" data-tab="sheet">Sheet View<span class="tab-badge">18</span></button>
         </div>
 
         <!-- ===== SUMMARY PANEL ===== -->
@@ -1061,6 +1290,251 @@
             </div>
           </div>
         </div>
+
+        <!-- ===== SHEET VIEW PANEL ===== -->
+        <div class="tab-panel" id="panel-sheet" data-od-id="panel-sheet">
+          <div class="sheet-shell">
+            <div class="sheet-toolbar">
+              <div class="sheet-toolbar-left">
+                <div>
+                  <p class="sheet-title">Responses spreadsheet</p>
+                  <span class="sheet-meta">18 rows · 8 columns · Updated 2 hours ago</span>
+                </div>
+              </div>
+              <div class="sheet-toolbar-right">
+                <button class="sheet-chip" type="button" id="sheet-filter">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  Needs review
+                </button>
+                <button class="sheet-chip" type="button" id="sheet-sort">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+                  Sort
+                </button>
+                <button class="sheet-chip" type="button" id="sheet-export">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Export
+                </button>
+              </div>
+            </div>
+            <div class="sheet-table-wrap">
+              <table class="sheet-grid" aria-label="Task completion responses sheet">
+                <thead>
+                  <tr>
+                    <th class="sheet-corner">#</th>
+                    <th>A · Respondent</th>
+                    <th>B · Email</th>
+                    <th>C · Submitted</th>
+                    <th>D · Completed?</th>
+                    <th>E · Difficulty</th>
+                    <th>F · Blocker</th>
+                    <th>G · Time spent</th>
+                    <th>H · Comment</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="sheet-row-num">1</td>
+                    <td class="sheet-name">Sarah Chen</td>
+                    <td class="sheet-muted">sarah.chen@company.com</td>
+                    <td>2 hours ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>4 · Hard</td>
+                    <td class="sheet-response">Waiting for compliance approval delayed progress by 2 days.</td>
+                    <td>2–4 hours</td>
+                    <td class="sheet-response">Needs a shared checklist template next time.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">2</td>
+                    <td class="sheet-name">Marcus Johnson</td>
+                    <td class="sheet-muted">marcus.johnson@company.com</td>
+                    <td>5 hours ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>3 · Moderate</td>
+                    <td class="sheet-response">Legacy API documentation was outdated.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-muted">—</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">3</td>
+                    <td class="sheet-name">Emily Watson</td>
+                    <td class="sheet-muted">emily.watson@company.com</td>
+                    <td>1 day ago</td>
+                    <td><span class="sheet-status partial">Partially</span></td>
+                    <td>5 · Very hard</td>
+                    <td class="sheet-response">Cross-team dependencies were not defined at kickoff.</td>
+                    <td>More than 4 hours</td>
+                    <td class="sheet-response">More context in the initial brief would have saved research time.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">4</td>
+                    <td class="sheet-name">David Park</td>
+                    <td class="sheet-muted">david.park@company.com</td>
+                    <td>1 day ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>2 · Easy</td>
+                    <td class="sheet-response">QA environment was down during the testing window.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-response">Clear goals and acceptance criteria.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">5</td>
+                    <td class="sheet-name">Aisha Patel</td>
+                    <td class="sheet-muted">aisha.patel@company.com</td>
+                    <td>3 hours ago</td>
+                    <td><span class="sheet-status blocked">No</span></td>
+                    <td>3 · Moderate</td>
+                    <td class="sheet-response">Missing staging credentials blocked setup.</td>
+                    <td>2–4 hours</td>
+                    <td class="sheet-response">Add a formal design-to-engineering review gate.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">6</td>
+                    <td class="sheet-name">James Miller</td>
+                    <td class="sheet-muted">james.miller@company.com</td>
+                    <td>6 hours ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>3 · Moderate</td>
+                    <td class="sheet-response">Handoff notes missed one edge case.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-response">Handoff between design and engineering could be smoother.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">7</td>
+                    <td class="sheet-name">Priya Rao</td>
+                    <td class="sheet-muted">priya.rao@company.com</td>
+                    <td>8 hours ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>2 · Easy</td>
+                    <td class="sheet-muted">—</td>
+                    <td>Less than 1 hour</td>
+                    <td class="sheet-response">Template made the submission quick.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">8</td>
+                    <td class="sheet-name">Daniel Kim</td>
+                    <td class="sheet-muted">daniel.kim@company.com</td>
+                    <td>10 hours ago</td>
+                    <td><span class="sheet-status partial">Partially</span></td>
+                    <td>4 · Hard</td>
+                    <td class="sheet-response">Needed product owner clarification before completing the final step.</td>
+                    <td>2–4 hours</td>
+                    <td class="sheet-muted">—</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">9</td>
+                    <td class="sheet-name">Nora Evans</td>
+                    <td class="sheet-muted">nora.evans@company.com</td>
+                    <td>11 hours ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>3 · Moderate</td>
+                    <td class="sheet-response">Review queue was slower than expected.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-response">Add owner names to each dependency.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">10</td>
+                    <td class="sheet-name">Owen Brooks</td>
+                    <td class="sheet-muted">owen.brooks@company.com</td>
+                    <td>12 hours ago</td>
+                    <td><span class="sheet-status blocked">No</span></td>
+                    <td>5 · Very hard</td>
+                    <td class="sheet-response">Vendor sandbox access was not approved.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-response">Escalation path should be clearer.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">11</td>
+                    <td class="sheet-name">Leah Carter</td>
+                    <td class="sheet-muted">leah.carter@company.com</td>
+                    <td>14 hours ago</td>
+                    <td><span class="sheet-status blocked">No</span></td>
+                    <td>3 · Moderate</td>
+                    <td class="sheet-response">The assigned dependency owner was unavailable.</td>
+                    <td>Less than 1 hour</td>
+                    <td class="sheet-response">Show fallback owner when a task is assigned.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">12</td>
+                    <td class="sheet-name">Hugo Santos</td>
+                    <td class="sheet-muted">hugo.santos@company.com</td>
+                    <td>16 hours ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>3 · Moderate</td>
+                    <td class="sheet-response">Deployment checklist had one stale link.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-response">Archive old checklist versions.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">13</td>
+                    <td class="sheet-name">Maya Singh</td>
+                    <td class="sheet-muted">maya.singh@company.com</td>
+                    <td>18 hours ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>4 · Hard</td>
+                    <td class="sheet-response">Security review added an extra approval step.</td>
+                    <td>2–4 hours</td>
+                    <td class="sheet-response">Provide approval owners in the task brief.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">14</td>
+                    <td class="sheet-name">Ibrahim Ali</td>
+                    <td class="sheet-muted">ibrahim.ali@company.com</td>
+                    <td>20 hours ago</td>
+                    <td><span class="sheet-status blocked">No</span></td>
+                    <td>4 · Hard</td>
+                    <td class="sheet-response">Had to wait for data export confirmation.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-muted">—</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">15</td>
+                    <td class="sheet-name">Claire Novak</td>
+                    <td class="sheet-muted">claire.novak@company.com</td>
+                    <td>22 hours ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>2 · Easy</td>
+                    <td class="sheet-muted">—</td>
+                    <td>Less than 1 hour</td>
+                    <td class="sheet-response">Acceptance criteria were straightforward.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">16</td>
+                    <td class="sheet-name">Mateo Garcia</td>
+                    <td class="sheet-muted">mateo.garcia@company.com</td>
+                    <td>1 day ago</td>
+                    <td><span class="sheet-status blocked">No</span></td>
+                    <td>4 · Hard</td>
+                    <td class="sheet-response">Could not reproduce the production issue locally.</td>
+                    <td>2–4 hours</td>
+                    <td class="sheet-response">Attach logs directly to future task forms.</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">17</td>
+                    <td class="sheet-name">Olivia Reed</td>
+                    <td class="sheet-muted">olivia.reed@company.com</td>
+                    <td>1 day ago</td>
+                    <td><span class="sheet-status blocked">No</span></td>
+                    <td>3 · Moderate</td>
+                    <td class="sheet-response">Test account permissions were not provisioned.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-muted">—</td>
+                  </tr>
+                  <tr>
+                    <td class="sheet-row-num">18</td>
+                    <td class="sheet-name">Theo Wright</td>
+                    <td class="sheet-muted">theo.wright@company.com</td>
+                    <td>1 day ago</td>
+                    <td><span class="sheet-status done">Yes</span></td>
+                    <td>3 · Moderate</td>
+                    <td class="sheet-response">Coordination with support took longer than expected.</td>
+                    <td>1–2 hours</td>
+                    <td class="sheet-response">Add support contact to the task details.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -1094,6 +1568,154 @@
         }
       });
     });
+
+    /* ─── Sheet view interactions ─────────────────────────────────── */
+    const sheetBody = document.querySelector('.sheet-grid tbody');
+    const sheetMeta = document.querySelector('.sheet-meta');
+    const sheetFilter = document.getElementById('sheet-filter');
+    const sheetSort = document.getElementById('sheet-sort');
+    const sheetExport = document.getElementById('sheet-export');
+    const originalSheetRows = sheetBody ? Array.from(sheetBody.querySelectorAll('tr')) : [];
+    let reviewFilterOn = false;
+    let nameSortOn = false;
+
+    function updateSheetMeta() {
+      if (!sheetBody || !sheetMeta) return;
+      const visibleRows = Array.from(sheetBody.querySelectorAll('tr')).filter(row => !row.hidden);
+      sheetMeta.textContent = `${visibleRows.length} visible rows · 8 columns · Updated 2 hours ago`;
+    }
+
+    function renumberSheetRows() {
+      if (!sheetBody) return;
+      Array.from(sheetBody.querySelectorAll('tr')).forEach((row, index) => {
+        const rowNum = row.querySelector('.sheet-row-num');
+        if (rowNum) rowNum.textContent = index + 1;
+      });
+    }
+
+    function setSheetFilter() {
+      if (!sheetBody) return;
+      reviewFilterOn = !reviewFilterOn;
+      sheetFilter.classList.toggle('active', reviewFilterOn);
+      Array.from(sheetBody.querySelectorAll('tr')).forEach(row => {
+        const status = row.cells[4]?.textContent.trim();
+        row.hidden = reviewFilterOn && status === 'Yes';
+      });
+      updateSheetMeta();
+    }
+
+    function setSheetSort() {
+      if (!sheetBody) return;
+      nameSortOn = !nameSortOn;
+      sheetSort.classList.toggle('active', nameSortOn);
+      const nextRows = nameSortOn
+        ? [...originalSheetRows].sort((a, b) => a.cells[1].textContent.localeCompare(b.cells[1].textContent))
+        : originalSheetRows;
+      nextRows.forEach(row => sheetBody.appendChild(row));
+      renumberSheetRows();
+      updateSheetMeta();
+    }
+
+    function getVisibleSheetRows() {
+      return sheetBody ? Array.from(sheetBody.querySelectorAll('tr')).filter(row => !row.hidden) : [];
+    }
+
+    function toCsvCell(value) {
+      return `"${value.replaceAll('"', '""')}"`;
+    }
+
+    async function exportVisibleRows() {
+      const headers = Array.from(document.querySelectorAll('.sheet-grid thead th'))
+        .slice(1)
+        .map(header => header.textContent.replace(/^[A-H] · /, '').trim());
+      const rows = getVisibleSheetRows().map(row =>
+        Array.from(row.cells)
+          .slice(1)
+          .map(cell => toCsvCell(cell.textContent.trim()))
+          .join(',')
+      );
+      const csv = [headers.map(toCsvCell).join(','), ...rows].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(csv);
+      } catch {
+        const textarea = document.createElement('textarea');
+        textarea.value = csv;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+      }
+
+      const labelNode = Array.from(sheetExport.childNodes).find(node => node.nodeType === Node.TEXT_NODE);
+      if (labelNode) {
+        labelNode.textContent = ' Copied';
+        window.setTimeout(() => { labelNode.textContent = ' Export'; }, 1100);
+      }
+    }
+
+    document.querySelectorAll('.sheet-grid td:not(.sheet-row-num)').forEach(cell => {
+      cell.addEventListener('click', () => {
+        document.querySelectorAll('.sheet-grid td.selected').forEach(selected => selected.classList.remove('selected'));
+        cell.classList.add('selected');
+      });
+    });
+
+    if (sheetFilter) sheetFilter.addEventListener('click', setSheetFilter);
+    if (sheetSort) sheetSort.addEventListener('click', setSheetSort);
+    if (sheetExport) sheetExport.addEventListener('click', exportVisibleRows);
+  </script>
+  <div class="wf-onboarding-modal" id="wfOnboardingModal" role="dialog" aria-modal="true" aria-labelledby="wfOnboardingTitle" hidden>
+    <div class="wf-onboarding-backdrop" data-wf-close-onboarding></div>
+    <div class="wf-onboarding-dialog">
+      <button class="wf-onboarding-close" type="button" data-wf-close-onboarding aria-label="Close onboarding"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <div class="wf-onboarding-content">
+        <div class="wf-onboarding-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 8.5 6.5 12 16l3.5-9.5L20 16"/></svg></div>
+        <h2 id="wfOnboardingTitle">Welcome to Work Fusion</h2>
+        <p class="wf-onboarding-lead">Work Fusion membantu organisasi mengelola pekerjaan berbasis form: mulai dari akses organisasi, pembuatan form, template tugas berulang, penugasan karyawan, sampai laporan yang bisa diaudit.</p>
+        <div class="wf-onboarding-flow" aria-label="Work Fusion workflow">
+          <div class="wf-onboarding-step"><span class="wf-step-number">1</span><h3>Set up Organization & Users</h3></div>
+          <div class="wf-onboarding-step"><span class="wf-step-number">2</span><h3>Create reusable Forms</h3></div>
+          <div class="wf-onboarding-step"><span class="wf-step-number">3</span><h3>Link Forms to Task Templates</h3></div>
+          <div class="wf-onboarding-step"><span class="wf-step-number">4</span><h3>Assign Tasks to employees</h3></div>
+        </div>
+        <div class="wf-onboarding-actions">
+          <a class="wf-onboarding-primary" href="organization-access-2.html">✓ Start Setup</a>
+          <a class="wf-onboarding-secondary" href="index.html">Explore Dashboard</a>
+          <button class="wf-onboarding-skip" type="button" data-wf-close-onboarding>Skip for now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('wfOnboardingModal');
+      if (!modal) return;
+      const storageKey = 'work-fusion-onboarding-seen';
+      const openers = document.querySelectorAll('[data-wf-open-onboarding]');
+      const closers = document.querySelectorAll('[data-wf-close-onboarding]');
+      function markSeen() {
+        try { localStorage.setItem(storageKey, '1'); } catch (error) {}
+      }
+      function hasSeen() {
+        try { return localStorage.getItem(storageKey) === '1'; } catch (error) { return true; }
+      }
+      function openDialog() { modal.hidden = false; }
+      function closeDialog() { modal.hidden = true; markSeen(); }
+      openers.forEach((button) => button.addEventListener('click', openDialog));
+      closers.forEach((button) => button.addEventListener('click', closeDialog));
+      document.querySelectorAll('.wf-onboarding-actions a').forEach((link) => {
+        link.addEventListener('click', markSeen);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (!modal.hidden && event.key === 'Escape') closeDialog();
+      });
+      if (!hasSeen()) window.setTimeout(openDialog, 450);
+    })();
   </script>
 </body>
 </html>
